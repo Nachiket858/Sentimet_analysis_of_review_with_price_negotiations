@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis History - Sentiment Analysis{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto animate-fade-in">
+    <!-- Header Section -->
+    <div class="text-center mb-8 animate-slide-up">
+        <h1 class="text-4xl font-bold text-gray-800 mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+            Analysis History
+        </h1>
+        <p class="text-xl text-gray-600">Review your previous sentiment analyses</p>
+    </div>
+
+    {% if analyses %}
+    <!-- Stats Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 text-center transform hover:scale-105 transition-all duration-200">
+            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-chart-bar text-2xl text-primary"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800">{{ analyses|length }}</h3>
+            <p class="text-gray-600">Total Analyses</p>
+        </div>
+        
+        <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 text-center transform hover:scale-105 transition-all duration-200">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-smile text-2xl text-green-500"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800">
+                {{ analyses|selectattr('sentiment', 'equalto', 'Positive')|list|length }}
+            </h3>
+            <p class="text-gray-600">Positive Reviews</p>
+        </div>
+        
+        <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100 text-center transform hover:scale-105 transition-all duration-200">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-frown text-2xl text-red-500"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800">
+                {{ analyses|selectattr('sentiment', 'equalto', 'Negative')|list|length }}
+            </h3>
+            <p class="text-gray-600">Negative Reviews</p>
+        </div>
+    </div>
+
+    <!-- Analysis History -->
+    <div class="space-y-6">
+        {% for analysis in analyses %}
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden transform transition-all duration-300 hover:shadow-xl animate-slide-up" style="animation-delay: {{ loop.index * 0.1 }}s">
+            <div class="p-6">
+                <!-- Header -->
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
+                    <div class="flex items-center space-x-4 mb-4 md:mb-0">
+                        <div class="w-12 h-12 bg-gradient-to-r from-primary to-secondary rounded-lg flex items-center justify-center">
+                            <i class="fas fa-box text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">{{ analysis.product_name }}</h3>
+                            <p class="text-gray-600">₹{{ analysis.product_price }}</p>
+                            {% if analysis.lowest_price %}
+                            <p class="text-green-600 text-sm">
+                                Lowest Amazon:
+                                {% if analysis.lowest_price_url %}
+                                <a href="{{ analysis.lowest_price_url }}" target="_blank" class="underline hover:text-green-700">
+                                    ₹{{ "%.2f"|format(analysis.lowest_price) }} <i class="fas fa-external-link-alt ml-1"></i>
+                                </a>
+                                {% else %}
+                                ₹{{ "%.2f"|format(analysis.lowest_price) }}
+                                {% endif %}
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <span class="px-4 py-2 rounded-full font-semibold text-white 
+                            {% if analysis.sentiment == 'Positive' %}bg-green-500
+                            {% elif analysis.sentiment == 'Negative' %}bg-red-500
+                            {% else %}bg-yellow-500{% endif %} shadow-md">
+                            {{ analysis.sentiment }}
+                        </span>
+                        <span class="text-sm text-gray-500">
+                            {{ loop.index }} of {{ analyses|length }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Feedback -->
+                <div class="mb-6">
+                    <h4 class="font-semibold text-gray-700 mb-2 flex items-center">
+                        <i class="fas fa-comment mr-2 text-primary"></i>
+                        Analysis Feedback
+                    </h4>
+                    <p class="text-gray-600 bg-gray-50 p-4 rounded-lg border">{{ analysis.feedback }}</p>
+                </div>
+
+                <!-- Reviews -->
+                <div>
+                    <h4 class="font-semibold text-gray-700 mb-3 flex items-center">
+                        <i class="fas fa-comments mr-2 text-primary"></i>
+                        Customer Reviews
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {% for review in analysis.reviews %}
+                        <div class="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:bg-white transition-colors duration-200">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                                    <i class="fas fa-user text-white text-xs"></i>
+                                </div>
+                                <p class="text-gray-700 text-sm">{{ review }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-16 animate-fade-in">
+        <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i class="fas fa-history text-3xl text-gray-400"></i>
+        </div>
+        <h3 class="text-2xl font-semibold text-gray-600 mb-2">No Analyses Yet</h3>
+        <p class="text-gray-500 mb-6">Start analyzing your first product to see history here.</p>
+        <a href="{{ url_for('dashboard.dashboard') }}" 
+           class="bg-gradient-to-r from-primary to-secondary text-white px-6 py-3 rounded-xl font-semibold hover:shadow-lg transform hover:scale-105 transition-all duration-200 inline-flex items-center space-x-2">
+            <i class="fas fa-plus"></i>
+            <span>Start Analysis</span>
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add scroll animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+
+    // Observe all history cards
+    document.querySelectorAll('.animate-slide-up').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+});
+</script>
+{% endblock %}

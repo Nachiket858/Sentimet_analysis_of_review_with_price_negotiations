@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Sentiment Analysis{% endblock %}
+
+{% block content %}  
+<div class="max-w-6xl mx-auto animate-fade-in">
+    <!-- Header Section -->
+    <div class="text-center mb-12 animate-slide-up">
+        <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+            Product Sentiment Analysis
+        </h1
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+            Analyze customer reviews to understand product sentiment and make data-driven decisions
+        </p>
+    </div>
+
+    <!-- Analysis Form -->
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 mb-8 transform transition-all duration-300 hover:shadow-2xl">
+        <div class="flex items-center mb-6">
+            <div class="w-12 h-12 bg-gradient-to-r from-primary to-secondary rounded-lg flex items-center justify-center mr-4">
+                <i class="fas fa-chart-line text-white text-xl"></i>
+            </div>
+
+            <h2 class="text-2xl font-bold text-gray-800">New Analysis</h2>
+        </div>
+
+        <form method="POST" id="analysisForm" class="space-y-6">
+            <!-- Product Information -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="product_name" class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-tag mr-2 text-primary"></i>Product Name
+                    </label>
+                    <input type="text" id="product_name" name="product_name" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                           placeholder="Enter product name" required>
+                </div>
+                <div>
+                    <label for="product_price" class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fa-solid fa-indian-rupee-sign mr-2 text-primary"></i>Product Price
+                    </label>
+                    <input type="number" id="product_price" name="product_price" step="0.01"
+                           class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                           placeholder="0.00" required>
+                </div>
+            </div>
+
+            <!-- Reviews Section -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-4">
+                    <i class="fas fa-comments mr-2 text-primary"></i>
+                    Customer Reviews (2-5 reviews required)
+                </label>
+                <div id="reviews" class="space-y-3">
+                    <div class="review-input-group">
+                        <input type="text" name="review1" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                               placeholder="Enter first review..." required>
+                    </div>
+                    <div class="review-input-group">
+                        <input type="text" name="review2"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                               placeholder="Enter second review..." required>
+                    </div>
+                </div>
+                
+                <button type="button" id="addReview" 
+                        class="mt-4 bg-gray-100 text-gray-700 px-4 py-2 rounded-xl hover:bg-gray-200 transition-all duration-200 flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Another Review</span>
+                </button>
+                <p class="text-sm text-gray-500 mt-2" id="reviewCounter">2/5 reviews added</p>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" 
+                    class="w-full bg-gradient-to-r from-primary to-secondary text-white py-4 rounded-xl font-semibold text-lg hover:shadow-lg transform hover:scale-[1.02] transition-all duration-200 flex items-center justify-center space-x-2">
+                <i class="fas fa-chart-bar"></i>
+                <span>Analyze Sentiment</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Results Section -->
+    {% if analysis_result %}
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 animate-slide-up">
+        <div class="flex items-center mb-6">
+            <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-green-600 rounded-lg flex items-center justify-center mr-4">
+                <i class="fas fa-chart-pie text-white text-xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800">Analysis Results</h3>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Product Details -->
+            <div class="bg-gray-50 rounded-xl p-6">
+                <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-info-circle text-primary mr-2"></i>
+                    Product Details
+                </h4>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Product Name:</span>
+                        <span class="font-semibold text-gray-800">{{ analysis_result.product_name }}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Price:</span>
+                        <span class="font-semibold text-gray-800">₹{{ analysis_result.product_price }}</span>
+                    </div>
+                    {% if analysis_result.lowest_price %}
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Lowest Amazon Price:</span>
+                        {% if analysis_result.lowest_price_url %}
+                        <a href="{{ analysis_result.lowest_price_url }}" target="_blank" class="font-semibold text-green-600 hover:text-green-700 underline">
+                            ₹{{ "%.2f"|format(analysis_result.lowest_price) }} <i class="fas fa-external-link-alt ml-1"></i>
+                        </a>
+                        {% else %}
+                        <span class="font-semibold text-green-600">₹{{ "%.2f"|format(analysis_result.lowest_price) }}</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Sentiment Analysis -->
+            <div class="bg-gray-50 rounded-xl p-6">
+                <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-chart-line text-primary mr-2"></i>
+                    Sentiment Analysis
+                </h4>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-600">Overall Sentiment:</span>
+                        <span class="px-4 py-2 rounded-full font-semibold text-white 
+                            {% if analysis_result.sentiment == 'Positive' %}bg-green-500
+                            {% elif analysis_result.sentiment == 'Negative' %}bg-red-500
+                            {% else %}bg-yellow-500{% endif %}">
+                            {{ analysis_result.sentiment }}
+                        </span>
+                    </div>
+                    <div>
+                        <span class="text-gray-600 block mb-2">Feedback:</span>
+                        <p class="text-gray-800 bg-white p-3 rounded-lg border">{{ analysis_result.feedback }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Negotiation Chatbot -->
+        {% if analysis_result and analysis_result.lowest_price %}
+        <div class="mt-8">
+            <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-robot text-primary mr-2"></i>
+                Price Negotiation Chatbot
+            </h4>
+            <div class="bg-gray-50 rounded-xl p-6">
+                <div id="chat-messages" class="space-y-4 mb-4 max-h-64 overflow-y-auto">
+                    <div class="flex justify-start">
+                        <div class="max-w-xs px-4 py-2 rounded-lg bg-gray-100 text-gray-800">
+                            Welcome! Let's negotiate a price. Enter your offer below.
+                        </div>
+                    </div>
+                </div>
+                <div class="flex space-x-4">
+                    <input type="number" id="negotiate_offer" step="0.01" min="0.01"
+                           class="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                           placeholder="Enter your offer (₹)">
+                    <button id="negotiate-btn"
+                            class="bg-gradient-to-r from-primary to-secondary text-white px-6 py-3 rounded-xl font-semibold hover:shadow-lg transform hover:scale-[1.02] transition-all duration-200 flex items-center space-x-2">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>Send</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Negotiation Result -->
+        {% if negotiation_result %}
+        <div class="mt-8">
+            <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-gavel text-primary mr-2"></i>
+                Negotiation Result
+            </h4>
+            <div class="p-4 rounded-lg {% if negotiation_result.is_accepted %}bg-green-100 border border-green-300{% else %}bg-red-100 border border-red-300{% endif %}">
+                <p class="text-gray-800 font-medium">{{ negotiation_result.message }}</p>
+                {% if not negotiation_result.is_accepted %}
+                <p class="text-gray-600 mt-2">Try again with a different offer within the acceptable range.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Reviews Analyzed -->
+        <div class="mt-8">
+            <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-comment-dots text-primary mr-2"></i>
+                Reviews Analyzed
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% for review in analysis_result.reviews %}
+                <div class="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow duration-200">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-user text-white text-sm"></i>
+                        </div>
+                        <p class="text-gray-700">{{ review }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const reviewsDiv = document.getElementById('reviews');
+    const addButton = document.getElementById('addReview');
+    const counter = document.getElementById('reviewCounter');
+    let reviewCount = 2;
+
+    addButton.addEventListener('click', function() {
+        if (reviewCount < 5) {
+            reviewCount++;
+            const newReview = document.createElement('div');
+            newReview.className = 'review-input-group animate-fade-in';
+            newReview.innerHTML = `
+                <input type="text" name="review${reviewCount}"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                       placeholder="Review ${reviewCount}...">
+            `;
+            reviewsDiv.appendChild(newReview);
+            counter.textContent = `${reviewCount}/5 reviews added`;
+
+            if (reviewCount === 5) {
+                addButton.style.display = 'none';
+            }
+        }
+    });
+
+    // Add input focus effects
+    const inputs = document.querySelectorAll('input');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.classList.add('ring-2', 'ring-primary', 'ring-opacity-20');
+        });
+        input.addEventListener('blur', function() {
+            this.parentElement.classList.remove('ring-2', 'ring-primary', 'ring-opacity-20');
+        });
+    });
+
+    // Negotiation chatbot functionality
+    const negotiateBtn = document.getElementById('negotiate-btn');
+    const negotiateOffer = document.getElementById('negotiate_offer');
+    const chatMessages = document.getElementById('chat-messages');
+    const lowestPrice = {{ analysis_result.lowest_price|tojson if analysis_result else 'null' }};
+
+    if (negotiateBtn && negotiateOffer && chatMessages && lowestPrice) {
+        negotiateBtn.addEventListener('click', function() {
+            const offer = parseFloat(negotiateOffer.value);
+            if (isNaN(offer) || offer <= 0) {
+                addMessage('Please enter a valid positive number for your offer.', 'bot');
+                return;
+            }
+
+            addMessage(`You offered: ₹${offer.toFixed(2)}`, 'user');
+
+            fetch('/dashboard/negotiate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    offer: offer,
+                    lowest_price: lowestPrice
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    addMessage('Error: ' + data.error, 'bot');
+                } else {
+                    addMessage(data.message, 'bot', data.is_accepted);
+                    if (data.is_accepted) {
+                        negotiateOffer.disabled = true;
+                        negotiateBtn.disabled = true;
+                        negotiateBtn.textContent = 'Offer Accepted!';
+                    }
+                }
+            })
+            .catch(error => {
+                addMessage('An error occurred. Please try again.', 'bot');
+            });
+
+            negotiateOffer.value = '';
+        });
+
+        function addMessage(text, sender, isAccepted = null) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+            messageDiv.innerHTML = `
+                <div class="max-w-xs px-4 py-2 rounded-lg ${
+                    sender === 'user'
+                        ? 'bg-primary text-white'
+                        : isAccepted === true
+                            ? 'bg-green-100 text-green-800 border border-green-300'
+                            : isAccepted === false
+                                ? 'bg-red-100 text-red-800 border border-red-300'
+                                : 'bg-gray-100 text-gray-800'
+                }">
+                    ${text}
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    }
+});
+</script>
+{% endblock %}

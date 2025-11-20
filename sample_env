@@ -1,0 +1,11 @@
+SECRET_KEY=your_secret_key_here
+MONGO_URI=mongodb://localhost:27017/
+GEMINI_API_KEY=gemini_api_key_here
+RAPIDAPI_KEY=your_rapidapi_key_here   to get this click the below link
+
+then sign in you will see your key there use that
+
+
+
+
+https://rapidapi.com/letscrape-6bRBa3QguO5/api/real-time-amazon-data/playground/endpoint_369599f7-6147-4cb9-9417-09dcd429936d

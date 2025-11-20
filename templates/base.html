@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sentiment Analysis{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#1E40AF'
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'pulse-slow': 'pulse 3s infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-gradient-to-r from-primary to-secondary shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <a href="{{ url_for('dashboard.dashboard') }}" class="flex items-center space-x-2 text-white text-xl font-bold hover:scale-105 transition-transform duration-200">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Sentiment Analysis</span>
+                </a>
+                
+                <div class="flex items-center space-x-6">
+                    {% if session.user_id %}
+                    <div class="flex items-center space-x-10">
+                        <div class="flex items-center space-x-2 bg-white/20 px-3 py-1 rounded-full">
+                            <i class="fas fa-user text-white text-sm"></i>
+                            <span class="text-white text-sm">Welcome, {{ session.username }}</span>
+                        </div>
+                        <a href="{{ url_for('dashboard.dashboard') }}" class="text-white hover:text-gray-200 transition-colors duration-200 flex items-center space-x-1">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="{{ url_for('history.history') }}" class="text-white hover:text-gray-200 transition-colors duration-200 flex items-center space-x-1">
+                            <i class="fas fa-history"></i>
+                            <span>History</span>
+                        </a>
+                        <a href="{{ url_for('auth.logout') }}" class="text-white hover:text-gray-200 transition-colors duration-200 flex items-center space-x-1">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="flex items-center space-x-4">
+                        <a href="{{ url_for('auth.login') }}" class="text-white hover:text-gray-200 transition-colors duration-200 font-semibold">
+                            Login
+                        </a>
+                        <a href="{{ url_for('auth.signup') }}" class="bg-white text-primary px-4 py-2 rounded-lg hover:bg-gray-100 transition-all duration-200 font-semibold shadow-md hover:shadow-lg">
+                            Sign Up
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="mb-6 space-y-3 animate-slide-up">
+            {% for message in messages %}
+            <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded-r-lg shadow-md animate-fade-in">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                    <p class="text-green-700">{{ message }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- Page Content -->
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-16">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2025 Sentiment Analysis Tool. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Add smooth scrolling
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add fade-in animation to all content
+            const content = document.querySelector('main');
+            if (content) {
+                content.style.opacity = '0';
+                content.style.animation = 'fadeIn 0.6s ease-in-out forwards';
+            }
+
+            // Add hover effects to interactive elements
+            const buttons = document.querySelectorAll('button, a');
+            buttons.forEach(button => {
+                button.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                button.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
